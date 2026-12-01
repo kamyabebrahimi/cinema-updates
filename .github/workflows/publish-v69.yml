@@ -1,0 +1,24 @@
+name: Publish Cinema 0.69.0
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/publish-v69.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify and publish signed installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: kamyabebrahimi/cinema-updates
+        run: |
+          gh api -H 'Accept: application/vnd.github.raw+json' repos/$GH_REPO/git/blobs/7bdf6c2e30060899683e41116754bcbae4465336 > cinema-mobile-v0.69.0-release.apk
+          gh api -H 'Accept: application/vnd.github.raw+json' repos/$GH_REPO/git/blobs/d38c7a13edb6b86518421cc2594eae25f34bb090 > cinema-tv-v0.69.0-release.apk
+          cat > SHA256SUMS.txt <<'EOF'
+          60bfbf43cd7837b77e4241c0c7eade6108c88ed9e3d329b1133ab5b15e051863  cinema-mobile-v0.69.0-release.apk
+          aab93c97ec69dd3f269ea6bb1a8c05727c463877b28a063a9a2094a034326a58  cinema-tv-v0.69.0-release.apk
+          EOF
+          sha256sum -c SHA256SUMS.txt
+          gh release create v0.69.0 *.apk SHA256SUMS.txt --latest --title 'سینما ۰٫۶۹٫۰' --notes 'انتخاب پوستر برای بنر خانه، پیشنهاد زیرنویس محلی هم‌نسخه و حفظ زبان و کیفیت در قسمت بعد.'
