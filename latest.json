@@ -1,22 +1,22 @@
 {
-  "tag_name": "v0.68.0",
+  "tag_name": "v0.69.0",
   "draft": false,
   "prerelease": false,
-  "body": "مقایسهٔ لینک‌های پخش، بازگشت به کارت قبلی، تکرار دیالوگ برای تنظیم زیرنویس، پنهان‌کردن تصویر قسمت‌های ندیده و نمای ساده هنگام مکث.",
+  "body": "انتخاب پوستر برای بنر خانه، پیشنهاد زیرنویس محلی هم‌نسخه و حفظ زبان و کیفیت در قسمت بعد.",
   "assets": [
     {
-      "name": "cinema-mobile-v0.68.0-release.apk",
+      "name": "cinema-mobile-v0.69.0-release.apk",
       "state": "uploaded",
-      "browser_download_url": "https://github.com/kamyabebrahimi/cinema-updates/releases/download/v0.68.0/cinema-mobile-v0.68.0-release.apk",
-      "digest": "sha256:6689d1f362d6ecb53c60d6926894c8512cf2ceaab404ab26b73a0bb4a8e6b947",
-      "size": 6482640
+      "browser_download_url": "https://github.com/kamyabebrahimi/cinema-updates/releases/download/v0.69.0/cinema-mobile-v0.69.0-release.apk",
+      "digest": "sha256:60bfbf43cd7837b77e4241c0c7eade6108c88ed9e3d329b1133ab5b15e051863",
+      "size": 6486263
     },
     {
-      "name": "cinema-tv-v0.68.0-release.apk",
+      "name": "cinema-tv-v0.69.0-release.apk",
       "state": "uploaded",
-      "browser_download_url": "https://github.com/kamyabebrahimi/cinema-updates/releases/download/v0.68.0/cinema-tv-v0.68.0-release.apk",
-      "digest": "sha256:6cf9117879dc5ef3c344317034035bf96cc4ca080914c5e2c049696c95f92474",
-      "size": 6484464
+      "browser_download_url": "https://github.com/kamyabebrahimi/cinema-updates/releases/download/v0.69.0/cinema-tv-v0.69.0-release.apk",
+      "digest": "sha256:aab93c97ec69dd3f269ea6bb1a8c05727c463877b28a063a9a2094a034326a58",
+      "size": 6487873
     }
   ]
 }
