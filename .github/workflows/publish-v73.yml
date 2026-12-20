@@ -1,0 +1,24 @@
+name: Publish Cinema 0.73.0
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/publish-v73.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify and publish signed installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: kamyabebrahimi/cinema-updates
+        run: |
+          gh api -H 'Accept: application/vnd.github.raw+json' repos/$GH_REPO/git/blobs/ad39d9720b5ef256712bd07da4a8fd5cbf8c8d3a > cinema-mobile-v0.73.0-release.apk
+          gh api -H 'Accept: application/vnd.github.raw+json' repos/$GH_REPO/git/blobs/99014f96a4f864218a275a79d00191d3b798f78e > cinema-tv-v0.73.0-release.apk
+          cat > SHA256SUMS.txt <<'EOF'
+          1c6cd6b3f599d42c96b5ee6b9d9d865fe0ead28271f6430b0afd5d844c60b2a0  cinema-mobile-v0.73.0-release.apk
+          1af8f803622eefed45ce71bbbdbc4b293a39681737aa3d1e6a4e0cc4411e51df  cinema-tv-v0.73.0-release.apk
+          EOF
+          sha256sum -c SHA256SUMS.txt
+          gh release create v0.73.0 *.apk SHA256SUMS.txt --latest --title 'سینما ۰٫۷۳٫۰' --notes 'خانه با فهرست ذخیره‌شده باز می‌شود. از گزینه‌های خانه می‌توانید زبان، پوسترها، تعداد ستون‌ها و صفحهٔ شروع را تنظیم کنید. برترین‌های سینما بر اساس ترتیب فهرست‌ها و پیشنهادها بر اساس سابقهٔ همین پروفایل هستند. کیفیت هوشمند، تقویت گفتار روی خروجی‌های سازگار، مرور پنج ثانیه و تنظیم دقیق زیرنویس فایل اضافه شده‌اند. در تلویزیون زنده می‌توانید شبکه‌ها را مخفی یا با زمان تماشا مرتب کنید و جدول XMLTV و کانال‌های اخیر را هنگام پخش ببینید.'
