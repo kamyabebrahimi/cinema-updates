@@ -1,0 +1,24 @@
+name: Publish Cinema 0.72.0
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/publish-v72.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify and publish signed installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: kamyabebrahimi/cinema-updates
+        run: |
+          gh api -H 'Accept: application/vnd.github.raw+json' repos/$GH_REPO/git/blobs/2d282235b14195a6787a6d3af6825c9ace79c2a8 > cinema-mobile-v0.72.0-release.apk
+          gh api -H 'Accept: application/vnd.github.raw+json' repos/$GH_REPO/git/blobs/a7798ac0fa00ffac8b54dc792f89fd392d77b1c6 > cinema-tv-v0.72.0-release.apk
+          cat > SHA256SUMS.txt <<'EOF'
+          2e0c52e5e60a4961336cc9c9d23d351fe3760509ef5ec5384943aad4b001b70d  cinema-mobile-v0.72.0-release.apk
+          573b8fec8da511184a9fc4dc60828e2cdbe27f4b33957ed1f64387196b5f7f9d  cinema-tv-v0.72.0-release.apk
+          EOF
+          sha256sum -c SHA256SUMS.txt
+          gh release create v0.72.0 *.apk SHA256SUMS.txt --latest --title 'سینما ۰٫۷۲٫۰' --notes 'آماده‌سازی اطلاعات عنوان‌ها هنگام مکث، مدیریت حافظه در دستگاه‌های ضعیف، بافر متناسب با سرعت اتصال، بازیابی پخش همان قسمت با حفظ زمان، بنر و کارت‌های تازه، کنترل‌های خواناتر پلیر و تعویض سریع‌تر شبکه‌ها. تعویض خودکار لینک به‌طور پیش‌فرض فعال است و انتخاب قبلی شما حفظ می‌شود.'
