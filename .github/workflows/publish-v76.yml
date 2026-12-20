@@ -1,0 +1,24 @@
+name: Publish Cinema 0.76.0
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/publish-v76.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify and publish signed installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: kamyabebrahimi/cinema-updates
+        run: |
+          gh api -H 'Accept: application/vnd.github.raw+json' repos/$GH_REPO/git/blobs/c293860217ac1c9c2d049350c72a932dfac393b1 > cinema-mobile-v0.76.0-release.apk
+          gh api -H 'Accept: application/vnd.github.raw+json' repos/$GH_REPO/git/blobs/be91231407ea011aef8307896d6bfd72c58ae404 > cinema-tv-v0.76.0-release.apk
+          cat > SHA256SUMS.txt <<'EOF'
+          7a591adbaa6ae59cc2864766b70e12ddef9979e327fecbfbc883e4aa90a0d659  cinema-mobile-v0.76.0-release.apk
+          434aba36dc6aa82323eaea08dbc35d498c7cbc2169d90e19bf0a4f654b834427  cinema-tv-v0.76.0-release.apk
+          EOF
+          sha256sum -c SHA256SUMS.txt
+          gh release create v0.76.0 *.apk SHA256SUMS.txt --latest --title 'سینما ۰٫۷۶٫۰' --notes 'بنر با رنگ پوستر، اطلاعات عنوان و نشان‌های تازه روی کارت‌ها، ردیف افقی قسمت‌ها و اطلاعات بازیگران در منابع دارای داده. میان‌برهای قابل تنظیم پلیر، زمان باقی‌مانده هنگام جابه‌جایی، جست‌وجو و هماهنگی دو نقطه‌ای فایل زیرنویس، صف پخش شخصی و انتقال زمان پخش با QR در شبکهٔ محلی اضافه شدند. روی تلویزیون‌های کم‌حافظه بار پردازش تصویر کمتر شده است.'
