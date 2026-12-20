@@ -1,0 +1,24 @@
+name: Publish Cinema 0.74.0
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/publish-v74.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify and publish signed installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: kamyabebrahimi/cinema-updates
+        run: |
+          gh api -H 'Accept: application/vnd.github.raw+json' repos/$GH_REPO/git/blobs/9ca00b7ceb31803cb16d0c3a22c127b30d94e112 > cinema-mobile-v0.74.0-release.apk
+          gh api -H 'Accept: application/vnd.github.raw+json' repos/$GH_REPO/git/blobs/65eda4545776b576c67dad82c10672ac1c05d9bd > cinema-tv-v0.74.0-release.apk
+          cat > SHA256SUMS.txt <<'EOF'
+          34f9a9b0839b1598348eb434e78b2a3618eed4f56bc7ec8f343532855376b22d  cinema-mobile-v0.74.0-release.apk
+          24b5cd45cfe3dc1de0cb74c3156f7929718b93cec5dfa127c132769d36b4d560  cinema-tv-v0.74.0-release.apk
+          EOF
+          sha256sum -c SHA256SUMS.txt
+          gh release create v0.74.0 *.apk SHA256SUMS.txt --latest --title 'سینما ۰٫۷۴٫۰' --notes 'در خانه، پوسترهای قابل‌مشاهده زودتر بارگذاری می‌شوند. بنر نشانگر موقعیت دارد. کیفیت همان قسمت را با حفظ زمان تغییر دهید. بافر با شرایط اتصال تنظیم می‌شود و پخش در خطاهای قطعی شبکه پس از بازگشت اینترنت دوباره تلاش می‌کند. جست‌وجو تفاوت حروف و اعداد فارسی و عربی و خطاهای تایپی رایج را تشخیص می‌دهد. گزارش سلامت منابع، شماره‌گیری و تغییر شمارهٔ شبکه‌های زنده و انتقال فهرست‌ها، علاقه‌مندی‌ها و سابقه با QR در شبکهٔ محلی اضافه شدند.'
