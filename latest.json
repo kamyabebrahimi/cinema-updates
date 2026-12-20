@@ -1,22 +1,22 @@
 {
-  "tag_name": "v0.75.0",
+  "tag_name": "v0.76.0",
   "draft": false,
   "prerelease": false,
-  "body": "به‌روزرسانی مستقیم از بالای خانه در موبایل و منوی سمت راست تلویزیون در دسترس است. از کتابخانه به فهرست تماشا، دانلودها و انتقال بین دستگاه‌ها دسترسی دارید. نمایش گروه‌های علاقه‌مندی، پوسترها و تغییر وضعیت عنوان‌ها در فهرست تماشا بهبود یافته است.",
+  "body": "بنر با رنگ پوستر، اطلاعات عنوان و نشان‌های تازه روی کارت‌ها، ردیف افقی قسمت‌ها و اطلاعات بازیگران در منابع دارای داده. میان‌برهای قابل تنظیم پلیر، زمان باقی‌مانده هنگام جابه‌جایی، جست‌وجو و هماهنگی دو نقطه‌ای فایل زیرنویس، صف پخش شخصی و انتقال زمان پخش با QR در شبکهٔ محلی اضافه شدند. روی تلویزیون‌های کم‌حافظه بار پردازش تصویر کمتر شده است.",
   "assets": [
     {
-      "name": "cinema-mobile-v0.75.0-release.apk",
+      "name": "cinema-mobile-v0.76.0-release.apk",
       "state": "uploaded",
-      "browser_download_url": "https://github.com/kamyabebrahimi/cinema-updates/releases/download/v0.75.0/cinema-mobile-v0.75.0-release.apk",
-      "digest": "sha256:e00510469b0078100fd7e86a0c072170725e63172824ee824df53ac5f28b2b24",
-      "size": 6550392
+      "browser_download_url": "https://github.com/kamyabebrahimi/cinema-updates/releases/download/v0.76.0/cinema-mobile-v0.76.0-release.apk",
+      "digest": "sha256:7a591adbaa6ae59cc2864766b70e12ddef9979e327fecbfbc883e4aa90a0d659",
+      "size": 6564606
     },
     {
-      "name": "cinema-tv-v0.75.0-release.apk",
+      "name": "cinema-tv-v0.76.0-release.apk",
       "state": "uploaded",
-      "browser_download_url": "https://github.com/kamyabebrahimi/cinema-updates/releases/download/v0.75.0/cinema-tv-v0.75.0-release.apk",
-      "digest": "sha256:178499d079ddb9ddd56cbe11f8079b6c470b7c2885052e2277387bb32b1863f9",
-      "size": 6550953
+      "browser_download_url": "https://github.com/kamyabebrahimi/cinema-updates/releases/download/v0.76.0/cinema-tv-v0.76.0-release.apk",
+      "digest": "sha256:434aba36dc6aa82323eaea08dbc35d498c7cbc2169d90e19bf0a4f654b834427",
+      "size": 6565367
     }
   ]
 }
