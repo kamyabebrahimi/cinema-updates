@@ -1,22 +1,22 @@
 {
-  "tag_name": "v0.73.0",
+  "tag_name": "v0.74.0",
   "draft": false,
   "prerelease": false,
-  "body": "خانه با فهرست ذخیره‌شده باز می‌شود. از گزینه‌های خانه می‌توانید زبان، پوسترها، تعداد ستون‌ها و صفحهٔ شروع را تنظیم کنید. برترین‌های سینما بر اساس ترتیب فهرست‌ها و پیشنهادها بر اساس سابقهٔ همین پروفایل هستند. کیفیت هوشمند، تقویت گفتار روی خروجی‌های سازگار، مرور پنج ثانیه و تنظیم دقیق زیرنویس فایل اضافه شده‌اند. در تلویزیون زنده می‌توانید شبکه‌ها را مخفی یا با زمان تماشا مرتب کنید و جدول XMLTV و کانال‌های اخیر را هنگام پخش ببینید.",
+  "body": "در خانه، پوسترهای قابل‌مشاهده زودتر بارگذاری می‌شوند. بنر نشانگر موقعیت دارد. کیفیت همان قسمت را با حفظ زمان تغییر دهید. بافر با شرایط اتصال تنظیم می‌شود و پخش در خطاهای قطعی شبکه پس از بازگشت اینترنت دوباره تلاش می‌کند. جست‌وجو تفاوت حروف و اعداد فارسی و عربی و خطاهای تایپی رایج را تشخیص می‌دهد. گزارش سلامت منابع، شماره‌گیری و تغییر شمارهٔ شبکه‌های زنده و انتقال فهرست‌ها، علاقه‌مندی‌ها و سابقه با QR در شبکهٔ محلی اضافه شدند.",
   "assets": [
     {
-      "name": "cinema-mobile-v0.73.0-release.apk",
+      "name": "cinema-mobile-v0.74.0-release.apk",
       "state": "uploaded",
-      "browser_download_url": "https://github.com/kamyabebrahimi/cinema-updates/releases/download/v0.73.0/cinema-mobile-v0.73.0-release.apk",
-      "digest": "sha256:1c6cd6b3f599d42c96b5ee6b9d9d865fe0ead28271f6430b0afd5d844c60b2a0",
-      "size": 6529949
+      "browser_download_url": "https://github.com/kamyabebrahimi/cinema-updates/releases/download/v0.74.0/cinema-mobile-v0.74.0-release.apk",
+      "digest": "sha256:34f9a9b0839b1598348eb434e78b2a3618eed4f56bc7ec8f343532855376b22d",
+      "size": 6545562
     },
     {
-      "name": "cinema-tv-v0.73.0-release.apk",
+      "name": "cinema-tv-v0.74.0-release.apk",
       "state": "uploaded",
-      "browser_download_url": "https://github.com/kamyabebrahimi/cinema-updates/releases/download/v0.73.0/cinema-tv-v0.73.0-release.apk",
-      "digest": "sha256:1af8f803622eefed45ce71bbbdbc4b293a39681737aa3d1e6a4e0cc4411e51df",
-      "size": 6530223
+      "browser_download_url": "https://github.com/kamyabebrahimi/cinema-updates/releases/download/v0.74.0/cinema-tv-v0.74.0-release.apk",
+      "digest": "sha256:24b5cd45cfe3dc1de0cb74c3156f7929718b93cec5dfa127c132769d36b4d560",
+      "size": 6546358
     }
   ]
 }
