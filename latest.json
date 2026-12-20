@@ -1,22 +1,22 @@
 {
-  "tag_name": "v0.71.0",
+  "tag_name": "v0.72.0",
   "draft": false,
   "prerelease": false,
-  "body": "نمایش سریع‌تر خانه از حافظه، دریافت پس‌زمینهٔ فهرست‌ها، بارگذاری تدریجی پوسترها، استفادهٔ دوباره از داده‌های پردازش‌شده و تازه‌سازی ردیف‌های تغییرکرده با حفظ اسکرول و انتخاب کنترل در موبایل و تلویزیون.",
+  "body": "آماده‌سازی اطلاعات عنوان‌ها هنگام مکث، مدیریت حافظه در دستگاه‌های ضعیف، بافر متناسب با سرعت اتصال، بازیابی پخش همان قسمت با حفظ زمان، بنر و کارت‌های تازه، کنترل‌های خواناتر پلیر و تعویض سریع‌تر شبکه‌ها. تعویض خودکار لینک به‌طور پیش‌فرض فعال است و انتخاب قبلی شما حفظ می‌شود.",
   "assets": [
     {
-      "name": "cinema-mobile-v0.71.0-release.apk",
+      "name": "cinema-mobile-v0.72.0-release.apk",
       "state": "uploaded",
-      "browser_download_url": "https://github.com/kamyabebrahimi/cinema-updates/releases/download/v0.71.0/cinema-mobile-v0.71.0-release.apk",
-      "digest": "sha256:698047efaf968ad1d5ea9216ac488858db52a9860c7a062fde8db39bda2506c7",
-      "size": 6506963
+      "browser_download_url": "https://github.com/kamyabebrahimi/cinema-updates/releases/download/v0.72.0/cinema-mobile-v0.72.0-release.apk",
+      "digest": "sha256:2e0c52e5e60a4961336cc9c9d23d351fe3760509ef5ec5384943aad4b001b70d",
+      "size": 6512460
     },
     {
-      "name": "cinema-tv-v0.71.0-release.apk",
+      "name": "cinema-tv-v0.72.0-release.apk",
       "state": "uploaded",
-      "browser_download_url": "https://github.com/kamyabebrahimi/cinema-updates/releases/download/v0.71.0/cinema-tv-v0.71.0-release.apk",
-      "digest": "sha256:fbba7c786fd1b2a7b1312e79020563378437e7c14084979b77fc5403f0d2b147",
-      "size": 6507956
+      "browser_download_url": "https://github.com/kamyabebrahimi/cinema-updates/releases/download/v0.72.0/cinema-tv-v0.72.0-release.apk",
+      "digest": "sha256:573b8fec8da511184a9fc4dc60828e2cdbe27f4b33957ed1f64387196b5f7f9d",
+      "size": 6513415
     }
   ]
 }
