@@ -1,0 +1,24 @@
+name: Publish Cinema 1.0.0
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/publish-v100.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify and publish signed installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: kamyabebrahimi/cinema-updates
+        run: |
+          gh api -H 'Accept: application/vnd.github.raw+json' repos/$GH_REPO/git/blobs/beeb002fb781857f6847b089f7015df051aa1dcc > cinema-mobile-v1.0.0-release.apk
+          gh api -H 'Accept: application/vnd.github.raw+json' repos/$GH_REPO/git/blobs/697168cff02cbda5cf26a5aceb755e6d8e170c60 > cinema-tv-v1.0.0-release.apk
+          cat > SHA256SUMS.txt <<'EOF'
+          0ba23f1a3b5e676988922aa832f5c6037bd75dab01a0eb1f6fc76e37757c754f  cinema-mobile-v1.0.0-release.apk
+          10b1791027a0141eea992601537b9e61ebb5d5c6c15380ad7209587bb94ffcbf  cinema-tv-v1.0.0-release.apk
+          EOF
+          sha256sum -c SHA256SUMS.txt
+          gh release create v1.0.0 *.apk SHA256SUMS.txt --latest --title 'سینما ۱٫۰٫۰' --notes 'سینما ۱٫۰ برای اندروید و تلویزیون با طراحی تازهٔ خانه، جزئیات، کتابخانه و کنترل‌های پخش. هستهٔ Rust رتبه‌بندی پخش، بافر، جست‌وجو، زمان‌بندی زیرنویس و صدای شب را پردازش می‌کند. پلیر Media3 حفظ شده است. پشتیبانی متنی ASS و SSA، هماهنگی با فایل مرجع، پخش صدا در پس‌زمینه روی موبایل و بازکردن لینک‌های سازگار در VLC نصب‌شده اضافه شده‌اند.'
