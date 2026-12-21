@@ -1,0 +1,39 @@
+name: Publish Cinema Lab 1.2.1
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/publish-lab-v121.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch and verify the signed Lab builds
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --proto '=https' -fsS --retry 3 --max-time 75 -o 'cinema-lab-mobile-v1.2.1.apk' 'https://cinema-lab-6dc9-apks.h-taavonimaskan.workers.dev/v1.2.1/cinema-lab-mobile-v1.2.1.apk'
+          curl --proto '=https' -fsS --retry 3 --max-time 75 -o 'cinema-lab-tv-v1.2.1.apk' 'https://cinema-lab-6dc9-apks.h-taavonimaskan.workers.dev/v1.2.1/cinema-lab-tv-v1.2.1.apk'
+          cat > SHA256SUMS.txt <<'EOF'
+          c8b075c1b08576529c09befd5a1a8c33b7a50f464ba898df5e8028e231eedb15  cinema-lab-mobile-v1.2.1.apk
+          95a4909cce85fa00c0698f07beef698672e44cb6d93e864343019833ef568d60  cinema-lab-tv-v1.2.1.apk
+          EOF
+          sha256sum --strict -c SHA256SUMS.txt
+      - name: Publish the Lab prerelease independently of stable
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: kamyabebrahimi/cinema-updates
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'EOF'
+          نسخهٔ آزمایشی Cinema ۱٫۲٫۱ با نشان خطی طلایی کنار نسخهٔ اصلی نصب می‌شود. اگر سینمای آزمایشی را از قبل دارید، فایل مناسب دستگاهتان را روی همان نسخه نصب کنید.
+
+          - [دانلود مستقیم برای موبایل اندروید](https://github.com/kamyabebrahimi/cinema-updates/releases/download/lab-v1.2.1/cinema-lab-mobile-v1.2.1.apk)
+          - [دانلود مستقیم برای اندروید تی‌وی](https://github.com/kamyabebrahimi/cinema-updates/releases/download/lab-v1.2.1/cinema-lab-tv-v1.2.1.apk)
+
+          نشان تازهٔ Cinema را روی آیکن گوشی، بنر اندروید تی‌وی و در برنامه می‌بینید. این نسخه روی Cinema Lab ۱٫۲٫۰ نصب می‌شود. پلیر و منابع پخش تغییری نکرده‌اند.
+          EOF
+          gh release create lab-v1.2.1 cinema-lab-mobile-v1.2.1.apk cinema-lab-tv-v1.2.1.apk SHA256SUMS.txt --target "$GITHUB_SHA" --prerelease --latest=false --title 'Cinema 1.2.1 • Android & Android TV • Lab' --notes-file notes.md
