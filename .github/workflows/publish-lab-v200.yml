@@ -1,0 +1,47 @@
+name: Publish Cinema Lab 2.0.0
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/publish-lab-v200.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch and verify the signed Lab builds
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --proto '=https' -fsS --retry 3 --max-time 75 -o 'cinema-lab-mobile-v2.0.0.apk' 'https://cinema-lab-6dc9-apks.h-taavonimaskan.workers.dev/v2.0.0/cinema-lab-mobile-v2.0.0.apk'
+          curl --proto '=https' -fsS --retry 3 --max-time 75 -o 'cinema-lab-tv-v2.0.0.apk' 'https://cinema-lab-6dc9-apks.h-taavonimaskan.workers.dev/v2.0.0/cinema-lab-tv-v2.0.0.apk'
+          cat > SHA256SUMS.txt <<'EOF'
+          4ab61a6c8ee9bedfbf41f28d8e4f9bf38cfe9547dd9c3750f4193f0884798959  cinema-lab-mobile-v2.0.0.apk
+          c284d163b5dded306329ad871ec0f42542e6fb5f9f1839414c32c37c6c36a41f  cinema-lab-tv-v2.0.0.apk
+          EOF
+          sha256sum --strict -c SHA256SUMS.txt
+      - name: Publish the Lab release independently of stable
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: kamyabebrahimi/cinema-updates
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'EOF'
+          **Cinema ۲٫۰** برای اندروید و اندروید تی‌وی در مسیر Lab منتشر شده است. این بسته نسخهٔ ۱٫۲٫۱ را به‌روزرسانی می‌کند و کنار نسخهٔ اصلی نصب می‌شود.
+
+          - [دانلود مستقیم برای موبایل اندروید](https://github.com/kamyabebrahimi/cinema-updates/releases/download/lab-v2.0.0/cinema-lab-mobile-v2.0.0.apk)
+          - [دانلود مستقیم برای اندروید تی‌وی](https://github.com/kamyabebrahimi/cinema-updates/releases/download/lab-v2.0.0/cinema-lab-tv-v2.0.0.apk)
+
+          ### چند راه برای شروع
+
+          - بنر خانه را تمام‌صفحه کن یا در هر دو جهت ورق بزن. رنگ تصویر، حرکت آرام، پیش‌نمایش بی‌صدا و منوی بازشوندهٔ تلویزیون ظاهر خانه را تغییر می‌دهند.
+          - در صفحهٔ جزئیات، عوامل، گالری، تریلر و تصویر قسمت‌ها را در صورت وجود ببین. برای جلوگیری از لو رفتن داستان، خلاصه‌ها را مخفی کن.
+          - از «همراه Cinema» روی تلویزیون «نمایش کد کنترل با گوشی» و روی گوشی «اسکن کد دستگاه دیگر» را بزن. هر دو باید روی یک شبکهٔ محلی باشند. می‌توانی به‌جای کنترل، «شروع انتخاب دونفره» را برای رأی دادن به پیشنهادها انتخاب کنی.
+          - از «کانال‌های من» فهرست پخش پیوسته بساز. با «چند تصویر زنده» دو یا چهار شبکه را کنار هم ببین و صدای یکی را انتخاب کن. تعداد تصویرها به توان دستگاه و تنظیم اینترنت ضعیف بستگی دارد.
+          - در پلیر با «چی گفت؟» ده ثانیه برگرد و در صورت وجود، زیرنویس را موقتاً ببین. هنگام ادامهٔ فیلم می‌توانی ۳۰ یا ۶۰ ثانیهٔ پیش از توقف را مرور کنی.
+          - بازگشت در پخش زنده به بازهٔ قابل جابه‌جایی شبکه بستگی دارد. بررسی زودتر قسمت بعدی برای لینک‌های سازگار روی اینترنت بدون محدودیت مصرف انجام می‌شود.
+          - پیشنهادها از سابقهٔ همان پروفایل و زمان روز استفاده می‌کنند. عملکرد واقعی لینک‌ها در انتخاب پخش اثر دارد. برای کاهش مصرف، «اینترنت ضعیف» را از «همراه Cinema» روشن کن.
+          EOF
+          gh release create lab-v2.0.0 cinema-lab-mobile-v2.0.0.apk cinema-lab-tv-v2.0.0.apk SHA256SUMS.txt --target "$GITHUB_SHA" --latest=false --title 'Cinema 2.0.0 • Android & Android TV • Lab' --notes-file notes.md
