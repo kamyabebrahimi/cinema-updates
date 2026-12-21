@@ -1,22 +1,22 @@
 {
-  "tag_name": "v0.76.0",
+  "tag_name": "v1.0.0",
   "draft": false,
   "prerelease": false,
-  "body": "بنر با رنگ پوستر، اطلاعات عنوان و نشان‌های تازه روی کارت‌ها، ردیف افقی قسمت‌ها و اطلاعات بازیگران در منابع دارای داده. میان‌برهای قابل تنظیم پلیر، زمان باقی‌مانده هنگام جابه‌جایی، جست‌وجو و هماهنگی دو نقطه‌ای فایل زیرنویس، صف پخش شخصی و انتقال زمان پخش با QR در شبکهٔ محلی اضافه شدند. روی تلویزیون‌های کم‌حافظه بار پردازش تصویر کمتر شده است.",
+  "body": "سینما ۱٫۰ برای اندروید و تلویزیون با طراحی تازهٔ خانه، جزئیات، کتابخانه و کنترل‌های پخش. هستهٔ Rust رتبه‌بندی پخش، بافر، جست‌وجو، زمان‌بندی زیرنویس و صدای شب را پردازش می‌کند. پلیر Media3 حفظ شده است. پشتیبانی متنی ASS و SSA، هماهنگی با فایل مرجع، پخش صدا در پس‌زمینه روی موبایل و بازکردن لینک‌های سازگار در VLC نصب‌شده اضافه شده‌اند.",
   "assets": [
     {
-      "name": "cinema-mobile-v0.76.0-release.apk",
+      "name": "cinema-mobile-v1.0.0-release.apk",
       "state": "uploaded",
-      "browser_download_url": "https://github.com/kamyabebrahimi/cinema-updates/releases/download/v0.76.0/cinema-mobile-v0.76.0-release.apk",
-      "digest": "sha256:7a591adbaa6ae59cc2864766b70e12ddef9979e327fecbfbc883e4aa90a0d659",
-      "size": 6564606
+      "browser_download_url": "https://github.com/kamyabebrahimi/cinema-updates/releases/download/v1.0.0/cinema-mobile-v1.0.0-release.apk",
+      "digest": "sha256:0ba23f1a3b5e676988922aa832f5c6037bd75dab01a0eb1f6fc76e37757c754f",
+      "size": 6644093
     },
     {
-      "name": "cinema-tv-v0.76.0-release.apk",
+      "name": "cinema-tv-v1.0.0-release.apk",
       "state": "uploaded",
-      "browser_download_url": "https://github.com/kamyabebrahimi/cinema-updates/releases/download/v0.76.0/cinema-tv-v0.76.0-release.apk",
-      "digest": "sha256:434aba36dc6aa82323eaea08dbc35d498c7cbc2169d90e19bf0a4f654b834427",
-      "size": 6565367
+      "browser_download_url": "https://github.com/kamyabebrahimi/cinema-updates/releases/download/v1.0.0/cinema-tv-v1.0.0-release.apk",
+      "digest": "sha256:10b1791027a0141eea992601537b9e61ebb5d5c6c15380ad7209587bb94ffcbf",
+      "size": 6644174
     }
   ]
 }
