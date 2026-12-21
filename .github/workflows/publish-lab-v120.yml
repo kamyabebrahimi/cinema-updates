@@ -1,0 +1,39 @@
+name: Publish Cinema Lab 1.2.0
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/publish-lab-v120.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch and verify the signed Lab builds
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --proto '=https' -fsS --retry 3 --max-time 75 -o 'cinema-lab-mobile-v1.2.0.apk' 'https://cinema-lab-6dc9-apks.h-taavonimaskan.workers.dev/v1.2.0/cinema-lab-mobile-v1.2.0.apk'
+          curl --proto '=https' -fsS --retry 3 --max-time 75 -o 'cinema-lab-tv-v1.2.0.apk' 'https://cinema-lab-6dc9-apks.h-taavonimaskan.workers.dev/v1.2.0/cinema-lab-tv-v1.2.0.apk'
+          cat > SHA256SUMS.txt <<'EOF'
+          e405c880a43cddafda76f33e0d6c23251b6f3b9a2c870a6689cef8df6a54bcf7  cinema-lab-mobile-v1.2.0.apk
+          a50e56b47a44b3ddb344c2fda0debcf08a83af61eaa3becdd669c060b0f38b10  cinema-lab-tv-v1.2.0.apk
+          EOF
+          sha256sum --strict -c SHA256SUMS.txt
+      - name: Publish the Lab prerelease independently of stable
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: kamyabebrahimi/cinema-updates
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'EOF'
+          نسخهٔ آزمایشی Cinema ۱٫۲٫۰ با نشان نارنجی کنار نسخهٔ اصلی نصب می‌شود. اگر سینمای آزمایشی را از قبل دارید، فایل مناسب دستگاهتان را روی همان نسخه نصب کنید.
+
+          - [دانلود مستقیم برای موبایل اندروید](https://github.com/kamyabebrahimi/cinema-updates/releases/download/lab-v1.2.0/cinema-lab-mobile-v1.2.0.apk)
+          - [دانلود مستقیم برای اندروید تی‌وی](https://github.com/kamyabebrahimi/cinema-updates/releases/download/lab-v1.2.0/cinema-lab-tv-v1.2.0.apk)
+
+          طراحی تازهٔ خانه تصویر فیلم را تمام‌عرض نمایش می‌دهد. روی گوشی با کشیدن بنر و روی تلویزیون با انتخاب شمارنده، پیشنهاد بعدی را ببینید. دکمهٔ ذخیره کنار پخش و جزئیات قرار دارد. نمایش پوسترها در جزئیات و کنترل‌های تلویزیون زنده هم بهبود یافته است. منوها فارسی مانده‌اند.
+          EOF
+          gh release create lab-v1.2.0 cinema-lab-mobile-v1.2.0.apk cinema-lab-tv-v1.2.0.apk SHA256SUMS.txt --target "$GITHUB_SHA" --prerelease --latest=false --title 'Cinema 1.2.0 • Android & Android TV • Lab' --notes-file notes.md
