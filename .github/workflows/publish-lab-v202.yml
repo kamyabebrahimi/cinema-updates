@@ -1,0 +1,43 @@
+name: Publish Cinema Lab 2.0.2
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/publish-lab-v202.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch and verify the signed Lab builds
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --proto '=https' -fsS --retry 3 --max-time 75 -o 'cinema-lab-mobile-v2.0.2.apk' 'https://cinema-lab-6dc9-apks.h-taavonimaskan.workers.dev/v2.0.2/cinema-lab-mobile-v2.0.2.apk'
+          curl --proto '=https' -fsS --retry 3 --max-time 75 -o 'cinema-lab-tv-v2.0.2.apk' 'https://cinema-lab-6dc9-apks.h-taavonimaskan.workers.dev/v2.0.2/cinema-lab-tv-v2.0.2.apk'
+          cat > SHA256SUMS.txt <<'EOF'
+          ebba103e882f8c1eaff980f7c816179a34f03fa1b1d66b6b7e899121943322ba  cinema-lab-mobile-v2.0.2.apk
+          dfb5fda73b5daa4ab9d2fff95cb109f6fa7c7d98f5ea812151546f54a62a7fe5  cinema-lab-tv-v2.0.2.apk
+          EOF
+          sha256sum --strict -c SHA256SUMS.txt
+      - name: Publish the Lab release independently of stable
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: kamyabebrahimi/cinema-updates
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'EOF'
+          **Cinema Lab ۲٫۰٫۲** به‌روزرسانی مستقیم نسخهٔ Lab برای موبایل و تلویزیون اندرویدی است و کنار نسخهٔ اصلی نصب می‌شود.
+
+          - [دانلود مستقیم موبایل](https://github.com/kamyabebrahimi/cinema-updates/releases/download/lab-v2.0.2/cinema-lab-mobile-v2.0.2.apk)
+          - [دانلود مستقیم تلویزیون](https://github.com/kamyabebrahimi/cinema-updates/releases/download/lab-v2.0.2/cinema-lab-tv-v2.0.2.apk)
+
+          ### فیلم۲مدیا روی کلودفلر
+          - فقط مدیر فهرست می‌تواند یک گوشی را با کد یک‌بارمصرف در «همراه Cinema» ← «گوشی مورداعتماد فیلم۲مدیا» فعال کند. برای تماشا یا دریافت فهرست نیازی به کد نیست.
+          - پس از فعال‌سازی، اندروید حدود هر ۳۰ دقیقه با اینترنت همراه یا وای‌فای وضعیت فهرست را بررسی می‌کند. زمان‌بندی به شبکه و تنظیمات باتری بستگی دارد.
+          - فقط نام، ژانر، نشانی پوستر و صفحهٔ عمومی هر عنوان ارسال می‌شود. از همان بخش می‌توان آخرین ارسال را دید و اتصال را لغو کرد.
+          - اگر منبع در دسترس نباشد، فهرست سالم قبلی حفظ می‌شود. پخش و امکانات قبلی سینما در دسترس‌اند.
+          EOF
+          gh release create lab-v2.0.2 cinema-lab-mobile-v2.0.2.apk cinema-lab-tv-v2.0.2.apk SHA256SUMS.txt --target "$GITHUB_SHA" --latest=false --title 'Cinema 2.0.2 • Android & Android TV • Lab' --notes-file notes.md
