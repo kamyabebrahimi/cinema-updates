@@ -1,0 +1,46 @@
+name: Publish Cinema Lab 2.0.1
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/publish-lab-v201.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch and verify the signed Lab builds
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --proto '=https' -fsS --retry 3 --max-time 75 -o 'cinema-lab-mobile-v2.0.1.apk' 'https://cinema-lab-6dc9-apks.h-taavonimaskan.workers.dev/v2.0.1/cinema-lab-mobile-v2.0.1.apk'
+          curl --proto '=https' -fsS --retry 3 --max-time 75 -o 'cinema-lab-tv-v2.0.1.apk' 'https://cinema-lab-6dc9-apks.h-taavonimaskan.workers.dev/v2.0.1/cinema-lab-tv-v2.0.1.apk'
+          cat > SHA256SUMS.txt <<'EOF'
+          a6e07f04438b431cc9103820b7eb9f3c9e940ee94798e4e1d55cf5a0df4138a0  cinema-lab-mobile-v2.0.1.apk
+          3308373a3c2c2a071fd651d7da8dacefae5d585adc799d38a572f4558b1d2897  cinema-lab-tv-v2.0.1.apk
+          EOF
+          sha256sum --strict -c SHA256SUMS.txt
+      - name: Publish the Lab release independently of stable
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: kamyabebrahimi/cinema-updates
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'EOF'
+          **Cinema Lab ۲٫۰٫۱** برای موبایل و تلویزیون اندرویدی منتشر شد. روی نسخهٔ Lab ۲٫۰٫۰ نصب می‌شود و نسخهٔ اصلی سینما را تغییر نمی‌دهد.
+
+          - [دانلود مستقیم موبایل](https://github.com/kamyabebrahimi/cinema-updates/releases/download/lab-v2.0.1/cinema-lab-mobile-v2.0.1.apk)
+          - [دانلود مستقیم تلویزیون](https://github.com/kamyabebrahimi/cinema-updates/releases/download/lab-v2.0.1/cinema-lab-tv-v2.0.1.apk)
+
+          در خانه
+          - عناوین تازهٔ منابع مختلف در همان ردیف‌های فیلم و سریال کنار هم می‌آیند. ردیف‌ها با پیمایش تکمیل می‌شوند و کارت‌های بعد از دوازدهم هم در دسترس‌اند.
+          - با زدن دکمهٔ تازه‌سازی، فهرست را به‌روز کن. با نگه داشتن آن، زمان آخرین دریافت موفق هر منبع را ببین.
+          - هنگام بازگشت به خانه پس از دست‌کم پنج دقیقه در پس‌زمینه، فهرست بدون خالی شدن صفحه دوباره بررسی می‌شود.
+
+          منابع و پخش
+          - دریافت مستقیم فیلم۲مدیا از دامنهٔ جدید، پشتیبانی از ساختار تازهٔ قسمت‌ها و حفظ شناسهٔ بوکمارک‌ها. در صورت محدودیت دسترسی، آخرین اطلاعات ذخیره‌شده می‌ماند.
+          - لینک‌های سرور جدید CCloud برای عناوین پشتیبانی‌شده در همان پلیر سینما باز می‌شوند. دسترسی به هر منبع به شبکه و وضعیت آن سرویس بستگی دارد.
+          EOF
+          gh release create lab-v2.0.1 cinema-lab-mobile-v2.0.1.apk cinema-lab-tv-v2.0.1.apk SHA256SUMS.txt --target "$GITHUB_SHA" --latest=false --title 'Cinema 2.0.1 • Android & Android TV • Lab' --notes-file notes.md
