@@ -1,0 +1,49 @@
+name: Publish Cinema Lab 2.1.0
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/publish-lab-v210.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch and verify the signed Lab builds
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --proto '=https' -fsS --retry 3 --max-time 75 -o 'cinema-lab-mobile-v2.1.0.apk' 'https://cinema-lab-6dc9-apks.h-taavonimaskan.workers.dev/v2.1.0/cinema-lab-mobile-v2.1.0.apk'
+          curl --proto '=https' -fsS --retry 3 --max-time 75 -o 'cinema-lab-tv-v2.1.0.apk' 'https://cinema-lab-6dc9-apks.h-taavonimaskan.workers.dev/v2.1.0/cinema-lab-tv-v2.1.0.apk'
+          cat > SHA256SUMS.txt <<'EOF'
+          92d1ab28e4248bc458924be6df514015bdb02ea89129cb614f2a1a9da6277a1f  cinema-lab-mobile-v2.1.0.apk
+          b4f808431acb1d2b3019beec393e8db47e34942db86bcbafe4eef8f362c674df  cinema-lab-tv-v2.1.0.apk
+          EOF
+          sha256sum --strict -c SHA256SUMS.txt
+      - name: Publish the Lab release independently of stable
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: kamyabebrahimi/cinema-updates
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'EOF'
+          **Cinema Lab ۲٫۱٫۰** روی نسخهٔ Lab قبلی نصب می‌شود و کنار نسخهٔ اصلی می‌ماند.
+
+          - [دانلود مستقیم موبایل](https://github.com/kamyabebrahimi/cinema-updates/releases/download/lab-v2.1.0/cinema-lab-mobile-v2.1.0.apk)
+          - [دانلود مستقیم تلویزیون](https://github.com/kamyabebrahimi/cinema-updates/releases/download/lab-v2.1.0/cinema-lab-tv-v2.1.0.apk)
+
+          ### اتصال گوشی و تلویزیون
+          روی تلویزیون در منوی کناری «همراه» گزینهٔ «همگام‌سازی ابری» و سپس «ساخت کتابخانهٔ ابری و نمایش QR» را بزن. در همان منو روی گوشی «اسکن QR دستگاه دیگر» را انتخاب و ادغام را تأیید کن. این کد کلید دسترسی به کتابخانه است. آن را برای دیگران نفرست.
+
+          - همگام‌سازی اختیاری و رمزگذاری‌شدهٔ ادامهٔ تماشا، علاقه‌مندی‌ها و گروه‌ها، فهرست‌ها، قسمت‌های دیده‌شده و تنظیمات عمومی کیفیت و زیرنویس.
+          - امکان قطع اتصال دستگاه و حذف نسخهٔ ابری. داده‌های ابری پس از ۹۰ روز بدون تغییر منقضی می‌شوند. نسخهٔ محلی باقی می‌ماند.
+
+          ### خانه و پخش
+          - دریافت تغییرات فهرست، کش مشترک پوسترهای عمومی مجاز، توقف موقت تلاش‌های بی‌نتیجه و به‌روزرسانی دامنهٔ فیلم۲مدیا از کلودفلر.
+          - ردیف «تازه‌های امروز»، نشان قسمت تازه، پیشنهاد بر اساس علاقه‌مندی‌ها و تماشا، تاریخ شمسی و زمان باقی‌مانده در برنامهٔ هفتگی در صورت اعلام ساعت.
+          - انتخاب هوشمند لینک و کیفیت با توجه به وضعیت دستگاه، سرعت شبکه و سابقهٔ پخش، و ادامه از همان زمان روی لینک سازگار پس از وصل شدن اینترنت.
+          - آماده‌سازی حداکثر ۵۱۲ کیلوبایت از قسمت بعد برای فایل‌های سازگار روی شبکهٔ بدون محدودیت مصرف و پیش‌نمایش صحنه در منابع دارای تصویر زمانی یا دانلودهای سازگار در اندروید ۸٫۱ به بالا.
+          EOF
+          gh release create lab-v2.1.0 cinema-lab-mobile-v2.1.0.apk cinema-lab-tv-v2.1.0.apk SHA256SUMS.txt --target "$GITHUB_SHA" --latest=false --title 'Cinema 2.1.0 • Android & Android TV • Lab' --notes-file notes.md
