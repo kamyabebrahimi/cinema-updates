@@ -1,0 +1,45 @@
+name: Publish Cinema Lab 2.5.0
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/publish-lab-v250.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch and verify the signed Lab builds
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --proto '=https' -fsS --retry 3 --max-time 75 -o 'cinema-lab-mobile-v2.5.0.apk' 'https://cinema-lab-6dc9-apks.h-taavonimaskan.workers.dev/v2.5.0/cinema-lab-mobile-v2.5.0.apk'
+          curl --proto '=https' -fsS --retry 3 --max-time 75 -o 'cinema-lab-tv-v2.5.0.apk' 'https://cinema-lab-6dc9-apks.h-taavonimaskan.workers.dev/v2.5.0/cinema-lab-tv-v2.5.0.apk'
+          cat > SHA256SUMS.txt <<'EOF'
+          338f673a648b5d9f6f27f06fd7dfb71e311361881abdc624ef3d7d9c9fcdc148  cinema-lab-mobile-v2.5.0.apk
+          cd140b8bd70c10fd840f43fca25d85598a7ac88494e2c107a4a33b3138de0669  cinema-lab-tv-v2.5.0.apk
+          EOF
+          sha256sum --strict -c SHA256SUMS.txt
+      - name: Publish the Lab release independently of stable
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: kamyabebrahimi/cinema-updates
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'EOF'
+          **Cinema Lab ۲٫۵٫۰** روی نسخهٔ قبلی Lab نصب می‌شود. نسخهٔ اصلی سینما جدا می‌ماند.
+
+          [دانلود موبایل اندروید](https://github.com/kamyabebrahimi/cinema-updates/releases/download/lab-v2.5.0/cinema-lab-mobile-v2.5.0.apk) · [دانلود اندروید تی‌وی](https://github.com/kamyabebrahimi/cinema-updates/releases/download/lab-v2.5.0/cinema-lab-tv-v2.5.0.apk)
+
+          ### خانه و جست‌وجو
+          خانه با تصویر اصلی و اولین ردیف شروع می‌شود. برای مدیریت تازه‌سازی هنگام بیکاری روی اتصال بدون محدودیت مصرف، دکمهٔ «تازه‌سازی» را نگه دارید. جست‌وجو آرشیو عمومی را هم بررسی می‌کند. ردیف بالاترین امتیازها از امتیاز عنوان‌های قابل نمایش استفاده می‌کند.
+
+          ### پخش فیلم و سریال
+          تأخیر صدا برای خروجی‌های مختلف جدا ذخیره می‌شود. در صفحهٔ تنظیم زیرنویس می‌توانید ضخامت دورخط و فاصلهٔ سطرهای فایل را تغییر دهید. پیش‌بارگذاری محدود برای فایل‌های سازگار روی اینترنت بدون محدودیت مصرف انجام می‌شود.
+
+          ### تلویزیون زنده
+          هنگام پخش، «فهرست شخصی» را باز کنید و برای شبکه‌ها شماره تعیین کنید. در «اکنون و بعدی»، با داشتن دادهٔ XMLTV می‌توانید برنامهٔ چند شبکه را کنار هم ببینید.
+          EOF
+          gh release create lab-v2.5.0 cinema-lab-mobile-v2.5.0.apk cinema-lab-tv-v2.5.0.apk SHA256SUMS.txt --target "$GITHUB_SHA" --latest=false --title 'Cinema 2.5.0 • Android & Android TV • Lab' --notes-file notes.md
