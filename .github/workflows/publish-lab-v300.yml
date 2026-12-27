@@ -1,0 +1,45 @@
+name: Publish Cinema Next 3.0.0
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/publish-lab-v300.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch and verify the signed Cinema 3 builds
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --proto '=https' -fsS --retry 3 --max-time 75 -o 'cinema-next-mobile-v3.0.0.apk' 'https://cinema-lab-6dc9-apks.h-taavonimaskan.workers.dev/v3.0.0/cinema-next-mobile-v3.0.0.apk'
+          curl --proto '=https' -fsS --retry 3 --max-time 75 -o 'cinema-next-tv-v3.0.0.apk' 'https://cinema-lab-6dc9-apks.h-taavonimaskan.workers.dev/v3.0.0/cinema-next-tv-v3.0.0.apk'
+          cat > SHA256SUMS.txt <<'EOF'
+          ad8241bc1fcbed5b7223a222907f5adc1b0d03199b550ea557964ea5aac40cba  cinema-next-mobile-v3.0.0.apk
+          9798b5cb06d3529703234b0eaeba48680dd07daf7a7f845977e753faafe92419  cinema-next-tv-v3.0.0.apk
+          EOF
+          sha256sum --strict -c SHA256SUMS.txt
+      - name: Publish Cinema 3 separately from Lab and stable
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: kamyabebrahimi/cinema-updates
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'EOF'
+          **Cinema ۳٫۰٫۰** کنار Cinema Lab ۲٫۵ نصب می‌شود و سابقه و تنظیمات مستقل دارد.
+
+          [موبایل اندروید](https://github.com/kamyabebrahimi/cinema-updates/releases/download/next-v3.0.0/cinema-next-mobile-v3.0.0.apk) · [اندروید تی‌وی](https://github.com/kamyabebrahimi/cinema-updates/releases/download/next-v3.0.0/cinema-next-tv-v3.0.0.apk)
+
+          خانه و کشف فیلم
+          - پیشنهادهای هر پروفایل، فیلتر هم‌زمان وقت آزاد و ژانر، صفحهٔ آثار بازیگران و کارگردان‌ها در صورت وجود اطلاعات.
+          - انتخاب پوستر برای بنر و پیش‌نمایش بی‌صدا در صورت وجود تریلر روی اتصال بدون محدودیت مصرف.
+
+          پخش
+          - هماهنگی با فایل دوم زیرنویس، جست‌وجوی دیالوگ‌ها، تشخیص تکرار متن آغاز سریال و کنترل وضوح گفتار برای صدای استریو.
+          - انتقال پخش به دستگاه جفت‌شده در شبکهٔ محلی، با دریافت مجدد لینک از منبع در دستگاه مقصد.
+          - چند تصویر در پخش زنده و خط زمان برای شبکه‌هایی که برگشت را پشتیبانی می‌کنند. هر تصویر اینترنت جداگانه مصرف می‌کند.
+          EOF
+          gh release create next-v3.0.0 cinema-next-mobile-v3.0.0.apk cinema-next-tv-v3.0.0.apk SHA256SUMS.txt --target "$GITHUB_SHA" --latest=false --title 'Cinema 3.0.0 • Android & Android TV • Next' --notes-file notes.md
