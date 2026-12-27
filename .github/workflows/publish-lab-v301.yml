@@ -1,0 +1,48 @@
+name: Publish Cinema Lab 3.0.1
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/publish-lab-v301.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch and verify the signed Lab builds
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --proto '=https' -fsS --retry 3 --max-time 75 -o 'cinema-lab-mobile-v3.0.1.apk' 'https://cinema-lab-6dc9-apks.h-taavonimaskan.workers.dev/v3.0.1/cinema-lab-mobile-v3.0.1.apk'
+          curl --proto '=https' -fsS --retry 3 --max-time 75 -o 'cinema-lab-tv-v3.0.1.apk' 'https://cinema-lab-6dc9-apks.h-taavonimaskan.workers.dev/v3.0.1/cinema-lab-tv-v3.0.1.apk'
+          cat > SHA256SUMS.txt <<'EOF'
+          de2c1fe15c14527003d11b7d9256aadd50d2c7a5ac0738f1b68bbfe79a5546ca  cinema-lab-mobile-v3.0.1.apk
+          0da7253c30031813039a8ce394c68ada8d5e7e6a9706c2f3ea5dc7f418566327  cinema-lab-tv-v3.0.1.apk
+          EOF
+          sha256sum --strict -c SHA256SUMS.txt
+      - name: Publish the Lab release independently of stable
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: kamyabebrahimi/cinema-updates
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'EOF'
+          **Cinema ۳٫۰٫۱** به‌روزرسانی مستقیم نسخهٔ ۲٫۵٫۰ با همان شناسه و امضای موبایل و تلویزیون است. برای حفظ کتابخانه، سابقهٔ تماشا و تنظیمات، نسخهٔ ۲٫۵ را حذف نکنید.
+
+          [دانلود موبایل اندروید](https://github.com/kamyabebrahimi/cinema-updates/releases/download/lab-v3.0.1/cinema-lab-mobile-v3.0.1.apk) · [دانلود اندروید تی‌وی](https://github.com/kamyabebrahimi/cinema-updates/releases/download/lab-v3.0.1/cinema-lab-tv-v3.0.1.apk)
+
+          ### نصب از داخل نسخهٔ ۲٫۵
+          ۱. از خانه، آیکون به‌روزرسانی را انتخاب کنید.
+          ۲. «بررسی نسخهٔ جدید» و سپس «دریافت نسخهٔ 3.0.1» را بزنید.
+          ۳. بعد از تأیید امضای فایل، نصب را در اندروید تأیید کنید.
+
+          ### امکانات
+          - امکانات Cinema 3 برای خانه، پلیر، زیرنویس و تلویزیون زنده
+          - بررسی خودکار هنگام باز بودن برنامه، هر ۱۲ ساعت، با یادآوری یک‌باره و امکان خاموش کردن
+          - دانلود فایل و نصب با انتخاب کاربر
+
+          نسخهٔ مستقل ۳٫۰٫۰ شناسهٔ دیگری دارد. اطلاعات آن خودکار به این نسخه منتقل نمی‌شود.
+          EOF
+          gh release create lab-v3.0.1 cinema-lab-mobile-v3.0.1.apk cinema-lab-tv-v3.0.1.apk SHA256SUMS.txt --target "$GITHUB_SHA" --latest=false --title 'Cinema 3.0.1 • Android & Android TV • Lab' --notes-file notes.md
