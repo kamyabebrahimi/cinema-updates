@@ -1,0 +1,43 @@
+name: Publish Cinema Lab 2.2.0
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/publish-lab-v220.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch and verify the signed Lab builds
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --proto '=https' -fsS --retry 3 --max-time 75 -o 'cinema-lab-mobile-v2.2.0.apk' 'https://cinema-lab-6dc9-apks.h-taavonimaskan.workers.dev/v2.2.0/cinema-lab-mobile-v2.2.0.apk'
+          curl --proto '=https' -fsS --retry 3 --max-time 75 -o 'cinema-lab-tv-v2.2.0.apk' 'https://cinema-lab-6dc9-apks.h-taavonimaskan.workers.dev/v2.2.0/cinema-lab-tv-v2.2.0.apk'
+          cat > SHA256SUMS.txt <<'EOF'
+          52a89fca1c0aafb489e26cae1f0b470ccf73acdd0b0d37167bf2280d3a744b3e  cinema-lab-mobile-v2.2.0.apk
+          d40b4140cf63491283c1ff5ec2eebdb5ac3dad0d1cd8bc5a8244e8c058626e2c  cinema-lab-tv-v2.2.0.apk
+          EOF
+          sha256sum --strict -c SHA256SUMS.txt
+      - name: Publish the Lab release independently of stable
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: kamyabebrahimi/cinema-updates
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'EOF'
+          **Cinema Lab ۲٫۲٫۰** روی نسخهٔ قبلی Lab نصب می‌شود. نسخهٔ اصلی سینما جدا می‌ماند.
+
+          [دانلود موبایل اندروید](https://github.com/kamyabebrahimi/cinema-updates/releases/download/lab-v2.2.0/cinema-lab-mobile-v2.2.0.apk) · [دانلود اندروید تی‌وی](https://github.com/kamyabebrahimi/cinema-updates/releases/download/lab-v2.2.0/cinema-lab-tv-v2.2.0.apk)
+
+          ### فهرست و پخش
+          CCloud منبع اصلی فیلم و سریال است. فهرست کلودفلر روی هر دو دستگاه بدون نیاز به گوشی دیگری به‌روز می‌شود. در صورت قطع ارتباط، برنامه از فهرست ذخیره‌شده و منابع مستقیم استفاده می‌کند.
+
+          فیلم۲مدیا به‌طور پیش‌فرض خاموش است. برای استفاده، در تنظیمات همان دستگاه گزینهٔ «فیلم۲مدیا» را روشن کنید. در این حالت برنامه برای دریافت فهرست و جست‌وجو مستقیم به فیلم۲مدیا وصل می‌شود.
+
+          پلیر، تلویزیون زنده، کتابخانه و همگام‌سازی اختیاری آن در دسترس‌اند. برای به‌روزرسانی، نسخهٔ قبلی Lab را حذف نکنید.
+          EOF
+          gh release create lab-v2.2.0 cinema-lab-mobile-v2.2.0.apk cinema-lab-tv-v2.2.0.apk SHA256SUMS.txt --target "$GITHUB_SHA" --latest=false --title 'Cinema 2.2.0 • Android & Android TV • Lab' --notes-file notes.md
