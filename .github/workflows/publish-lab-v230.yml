@@ -1,0 +1,48 @@
+name: Publish Cinema Lab 2.3.0
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/publish-lab-v230.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch and verify the signed Lab builds
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --proto '=https' -fsS --retry 3 --max-time 75 -o 'cinema-lab-mobile-v2.3.0.apk' 'https://cinema-lab-6dc9-apks.h-taavonimaskan.workers.dev/v2.3.0/cinema-lab-mobile-v2.3.0.apk'
+          curl --proto '=https' -fsS --retry 3 --max-time 75 -o 'cinema-lab-tv-v2.3.0.apk' 'https://cinema-lab-6dc9-apks.h-taavonimaskan.workers.dev/v2.3.0/cinema-lab-tv-v2.3.0.apk'
+          cat > SHA256SUMS.txt <<'EOF'
+          f70b14e8adcce70d50429c54615c90e7d5706e2306e8ddd41617a2a19bdf5a5b  cinema-lab-mobile-v2.3.0.apk
+          18fabde73b9536b63a3fbfc98caa7ce29b1fa7d5b76359a8359f97a983dc6e19  cinema-lab-tv-v2.3.0.apk
+          EOF
+          sha256sum --strict -c SHA256SUMS.txt
+      - name: Publish the Lab release independently of stable
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: kamyabebrahimi/cinema-updates
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'EOF'
+          **Cinema Lab ۲٫۳٫۰** روی نسخهٔ قبلی Lab نصب می‌شود. نسخهٔ اصلی سینما جدا می‌ماند.
+
+          [دانلود موبایل اندروید](https://github.com/kamyabebrahimi/cinema-updates/releases/download/lab-v2.3.0/cinema-lab-mobile-v2.3.0.apk) · [دانلود اندروید تی‌وی](https://github.com/kamyabebrahimi/cinema-updates/releases/download/lab-v2.3.0/cinema-lab-tv-v2.3.0.apk)
+
+          ### خانه و جست‌وجو
+          هنگام تازه‌سازی ردیف‌ها، جای انتخاب شما حفظ می‌شود. کارت‌های ادامهٔ تماشا، صفحهٔ جزئیات و حرکت با کنترل تلویزیون بهبود یافته‌اند. در موبایل، از بالای صفحهٔ جزئیات به پایین بکشید تا برگردید.
+
+          جست‌وجوی ابری در کنار منابع مستقیم فعال است. CCloud منبع اصلی است و فیلم۲مدیا در تنظیمات اختیاری می‌ماند.
+
+          ### پخش
+          پلیر سرورها را بر اساس نوع اتصال رتبه‌بندی می‌کند و در صورت امکان، لینک جایگزین سازگار را از قبل آماده می‌کند. زمان تقریبی پایان فیلم کنار عنوان نمایش داده می‌شود. حالت «سینمای شب» در بخش صدا قرار دارد.
+
+          پیشنهاد اصلاح تدریجی زمان زیرنویس با جمله‌های مشترک دو فایل یا دو تنظیم دستی در طول فیلم فعال می‌شود.
+
+          فیلم آزاد [سینتل](https://archive.org/details/Sintel) از Blender Foundation با زیرنویس فارسی پروژهٔ [بلندر](https://download.blender.org/durian/subs/sintel_fa.srt) به فهرست اضافه شد. [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
+          EOF
+          gh release create lab-v2.3.0 cinema-lab-mobile-v2.3.0.apk cinema-lab-tv-v2.3.0.apk SHA256SUMS.txt --target "$GITHUB_SHA" --latest=false --title 'Cinema 2.3.0 • Android & Android TV • Lab' --notes-file notes.md
