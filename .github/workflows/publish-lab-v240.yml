@@ -1,0 +1,48 @@
+name: Publish Cinema Lab 2.4.0
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/publish-lab-v240.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch and verify the signed Lab builds
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --proto '=https' -fsS --retry 3 --max-time 75 -o 'cinema-lab-mobile-v2.4.0.apk' 'https://cinema-lab-6dc9-apks.h-taavonimaskan.workers.dev/v2.4.0/cinema-lab-mobile-v2.4.0.apk'
+          curl --proto '=https' -fsS --retry 3 --max-time 75 -o 'cinema-lab-tv-v2.4.0.apk' 'https://cinema-lab-6dc9-apks.h-taavonimaskan.workers.dev/v2.4.0/cinema-lab-tv-v2.4.0.apk'
+          cat > SHA256SUMS.txt <<'EOF'
+          570d0bd1ef3262dcb4f965f01b6a9ddc5581dea778f0e11045e3681888464f5f  cinema-lab-mobile-v2.4.0.apk
+          b6552181627eed10a7f8cf5177547c5309c190c233530ed3777814cf18710ad5  cinema-lab-tv-v2.4.0.apk
+          EOF
+          sha256sum --strict -c SHA256SUMS.txt
+      - name: Publish the Lab release independently of stable
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: kamyabebrahimi/cinema-updates
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'EOF'
+          **Cinema Lab ۲٫۴٫۰** روی نسخهٔ قبلی Lab نصب می‌شود. نسخهٔ اصلی سینما جدا می‌ماند.
+
+          [دانلود موبایل اندروید](https://github.com/kamyabebrahimi/cinema-updates/releases/download/lab-v2.4.0/cinema-lab-mobile-v2.4.0.apk) · [دانلود اندروید تی‌وی](https://github.com/kamyabebrahimi/cinema-updates/releases/download/lab-v2.4.0/cinema-lab-tv-v2.4.0.apk)
+
+          ### خانه
+          برای پیش‌نمایش، پوستر را لمس طولانی کنید یا دکمهٔ OK کنترل را نگه دارید. ردیف «قسمت جدید اومده» با انتشار قسمت تازه برای سریال‌های دنبال‌شده ظاهر می‌شود. از گزینه‌های خانه می‌توانید ردیف دلخواه را به بالای صفحه منتقل کنید.
+
+          ### پخش
+          انتخاب نسخهٔ سازگار، بافر متناسب با تغییرات سرعت، پیش‌نمایش صحنه در منابع پشتیبانی‌شده و تنظیم دستی زمان تیتراژ برای هر فصل. در حالت سینمای شب، صدای پخش در ۲۰ ثانیهٔ پایانی تایمر خواب آرام می‌شود.
+
+          ### تلویزیون زنده
+          کلید آبی برای برگشت به شبکهٔ پیشین و کلید Guide برای جدول «اکنون و بعدی» با اطلاعات XMLTV.
+
+          ### منابع
+          فهرست از Cloudflare به‌صورت مرحله‌ای تازه می‌شود. CCloud منبع اصلی است و فیلم۲مدیا اختیاری باقی می‌ماند. برای اطلاعات تکمیلی TMDB به توکن خواندن شخصی در تنظیمات نیاز است. توکن فقط در حافظهٔ همان پردازش نگه داشته می‌شود.
+          EOF
+          gh release create lab-v2.4.0 cinema-lab-mobile-v2.4.0.apk cinema-lab-tv-v2.4.0.apk SHA256SUMS.txt --target "$GITHUB_SHA" --latest=false --title 'Cinema 2.4.0 • Android & Android TV • Lab' --notes-file notes.md
