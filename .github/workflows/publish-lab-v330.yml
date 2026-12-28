@@ -1,0 +1,49 @@
+name: Publish Cinema Lab 3.3.0
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/publish-lab-v330.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Fetch and verify the signed Lab builds
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: kamyabebrahimi/cinema-updates
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/git/blobs/d25ef029c262def21f601678a8cd5b72362e0f0e" --jq .content | base64 --decode > cinema-lab-mobile-v3.3.0.apk
+          gh api "repos/$GH_REPO/git/blobs/e34a47eed2c7ea8d587563b1b85bdc502a3346a9" --jq .content | base64 --decode > cinema-lab-tv-v3.3.0.apk
+          cat > SHA256SUMS.txt <<'EOF'
+          fb7ee6553676b601fced3b185ad8ba7843e7301ae01ba1b10d772ed447e44afe  cinema-lab-mobile-v3.3.0.apk
+          3a3bcec3e2a24a2fc0c2a0c2868a1bff54e9a194a59a39624f97dabb7870420e  cinema-lab-tv-v3.3.0.apk
+          EOF
+          sha256sum --strict -c SHA256SUMS.txt
+      - name: Publish the Lab release independently of stable
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: kamyabebrahimi/cinema-updates
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'EOF'
+          **Cinema ۳٫۳** برای موبایل و Android TV از همان شناسه و امضای Cinema Lab ۳٫۲ استفاده می‌کند. نسخهٔ قبلی را حذف نکنید.
+
+          [موبایل اندروید](https://github.com/kamyabebrahimi/cinema-updates/releases/download/lab-v3.3.0/cinema-lab-mobile-v3.3.0.apk) · [اندروید تی‌وی](https://github.com/kamyabebrahimi/cinema-updates/releases/download/lab-v3.3.0/cinema-lab-tv-v3.3.0.apk)
+
+          ### به‌روزرسانی
+          در خانه «به‌روزرسانی» و سپس «بررسی نسخهٔ جدید» را انتخاب کنید. پس از تأیید فایل، نصب را در اندروید تأیید کنید.
+
+          ### تلویزیون زنده
+          - انتخاب شبکه، پخش را تمام‌صفحه باز می‌کند. فهرست کناری فقط با انتخاب خودتان باز می‌شود.
+          - در Android TV وقتی کنترل‌های پخش پنهان‌اند، جهت پایین نوار شبکه‌ها را باز می‌کند. با چپ و راست بگردید و با OK شبکه را عوض کنید. با جهت بالا به «همهٔ شبکه‌ها» می‌رسید.
+          - در موبایل، هنگام پخش روی تصویر و سپس آیکون نقطه‌ها کنار دکمهٔ شبکهٔ بعدی بزنید.
+          - برای گزینه‌های هر شبکه در فهرست اصلی، OK را نگه دارید یا روی سه‌نقطهٔ کارت بزنید. مدیریت منابع از آیکون تنظیمات در بالای صفحه در دسترس است.
+          - پلیر و منابع قبلی حفظ شده‌اند. نمایش برنامهٔ در حال پخش به وجود جدول پخش همان شبکه بستگی دارد.
+          EOF
+          gh release create lab-v3.3.0 cinema-lab-mobile-v3.3.0.apk cinema-lab-tv-v3.3.0.apk SHA256SUMS.txt --target "$GITHUB_SHA" --latest=false --title 'Cinema 3.3.0 • Android & Android TV • Lab' --notes-file notes.md
