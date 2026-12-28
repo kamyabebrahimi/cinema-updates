@@ -1,0 +1,48 @@
+name: Publish Cinema Lab 3.2.0
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/publish-lab-v320.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Fetch and verify the signed Lab builds
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --proto '=https' -fsS --retry 5 --retry-all-errors --retry-delay 7 --max-time 75 -o 'cinema-lab-mobile-v3.2.0.apk' 'https://cinema-lab-6dc9-apks.h-taavonimaskan.workers.dev/v3.2.0/cinema-lab-mobile-v3.2.0.apk'
+          curl --proto '=https' -fsS --retry 5 --retry-all-errors --retry-delay 7 --max-time 75 -o 'cinema-lab-tv-v3.2.0.apk' 'https://cinema-lab-6dc9-apks.h-taavonimaskan.workers.dev/v3.2.0/cinema-lab-tv-v3.2.0.apk'
+          cat > SHA256SUMS.txt <<'EOF'
+          6a431f18c05d462f527c88ee5f37b40b82ba59c2156e5c2cf19d66055469162c  cinema-lab-mobile-v3.2.0.apk
+          997eefce70dfbcdc824b5869ba4c1aaa40cb1b374ea3334cec4626b32e75c947  cinema-lab-tv-v3.2.0.apk
+          EOF
+          sha256sum --strict -c SHA256SUMS.txt
+      - name: Publish the Lab release independently of stable
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: kamyabebrahimi/cinema-updates
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'EOF'
+          **Cinema ۳٫۲** برای موبایل و Android TV از همان شناسه و امضای Cinema Lab ۳٫۱ استفاده می‌کند. نسخهٔ قبلی را حذف نکنید.
+
+          [موبایل اندروید](https://github.com/kamyabebrahimi/cinema-updates/releases/download/lab-v3.2.0/cinema-lab-mobile-v3.2.0.apk) · [اندروید تی‌وی](https://github.com/kamyabebrahimi/cinema-updates/releases/download/lab-v3.2.0/cinema-lab-tv-v3.2.0.apk)
+
+          ### به‌روزرسانی
+          در خانه «به‌روزرسانی» و سپس «بررسی نسخهٔ جدید» را انتخاب کنید. پس از تأیید فایل، نصب را در اندروید تأیید کنید.
+
+          ### تغییرات
+          - بهبود بازشدن خانه و خواندن سابقه، استفادهٔ دوباره از صفحات بدون تغییر و جست‌وجوی عنوان با نام فارسی یا انگلیسی
+          - شماره‌گذاری کارت‌ها، ادغام کیفیت‌های یک قسمت و نمایش کامل کارت زیر نشانگر کنترل تلویزیون
+          - تشخیص زمان‌های کوتاه و سطرهای به‌هم‌چسبیده در زیرنویس و اصلاح حروف فارسی
+          - حفظ مکث هنگام برگشت اینترنت، بررسی نشانی تازه برای لینک منقضی و نمایش علت مشکل پخش
+          - آماده‌سازی قسمت بعدی بر اساس سرعت پخش و کاهش کیفیت در حالت هوشمند، در صورت وجود نسخهٔ سازگار
+
+          پلیر و منابع فعلی حفظ شده‌اند. بازگشت پخش به دسترسی منبع و وجود لینک معتبر بستگی دارد.
+          EOF
+          gh release create lab-v3.2.0 cinema-lab-mobile-v3.2.0.apk cinema-lab-tv-v3.2.0.apk SHA256SUMS.txt --target "$GITHUB_SHA" --latest=false --title 'Cinema 3.2.0 • Android & Android TV • Lab' --notes-file notes.md
