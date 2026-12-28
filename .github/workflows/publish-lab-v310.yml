@@ -1,0 +1,49 @@
+name: Publish Cinema Lab 3.1.0
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/publish-lab-v310.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch and verify the signed Lab builds
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --proto '=https' -fsS --retry 3 --max-time 75 -o 'cinema-lab-mobile-v3.1.0.apk' 'https://cinema-lab-6dc9-apks.h-taavonimaskan.workers.dev/v3.1.0/cinema-lab-mobile-v3.1.0.apk'
+          curl --proto '=https' -fsS --retry 3 --max-time 75 -o 'cinema-lab-tv-v3.1.0.apk' 'https://cinema-lab-6dc9-apks.h-taavonimaskan.workers.dev/v3.1.0/cinema-lab-tv-v3.1.0.apk'
+          cat > SHA256SUMS.txt <<'EOF'
+          3caa06c676a2e5028e7e69c1311b51f2c76ab4394759fc9be4112cbc7ea4703f  cinema-lab-mobile-v3.1.0.apk
+          bd6d9bbedbed2549c02b5359d0eb99295ef874843abf9d75459f230e209e2641  cinema-lab-tv-v3.1.0.apk
+          EOF
+          sha256sum --strict -c SHA256SUMS.txt
+      - name: Publish the Lab release independently of stable
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: kamyabebrahimi/cinema-updates
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'EOF'
+          **Cinema ۳٫۱** برای موبایل و Android TV از همان شناسه و امضای Cinema Lab ۳٫۰٫۱ و ۲٫۵ استفاده می‌کند. نسخهٔ قبلی را حذف نکنید.
+
+          [موبایل اندروید](https://github.com/kamyabebrahimi/cinema-updates/releases/download/lab-v3.1.0/cinema-lab-mobile-v3.1.0.apk) · [اندروید تی‌وی](https://github.com/kamyabebrahimi/cinema-updates/releases/download/lab-v3.1.0/cinema-lab-tv-v3.1.0.apk)
+
+          ### به‌روزرسانی
+          در خانه «به‌روزرسانی» و سپس «بررسی نسخهٔ جدید» را انتخاب کنید. پس از تأیید فایل، نصب را در اندروید تأیید کنید.
+
+          ### امکانات این نسخه
+          - ادامهٔ سریع، خانهٔ خلوت و پیشنهاد بر اساس زمان و پروفایل
+          - ویجت موبایل و نمایش اختیاری ادامهٔ تماشا در تلویزیون‌های سازگار
+          - کانال شخصی از صف پخش، علاقه‌مندی‌ها و ادامهٔ تماشا در «همراه Cinema»
+          - مرور قسمت قبلی، تمرین دیالوگ و جای زیرنویس در «سایر تنظیمات پلیر»
+          - نشان‌های وضعیت شبکه، بازگشت در شبکه‌های سازگار و گزارش سلامت منابع
+          - بررسی دوره‌ای انتشار قسمت‌های تازه در صورت فعال بودن اعلان‌ها و فراهم بودن شرایط دستگاه
+
+          تشخیص نوشتهٔ پایین تصویر تقریبی است. ترجمه با فایل زیرنویس دوم یا با انتخاب واژه در مرورگر انجام می‌شود. حساب و محدودیت هر منبع همچنان اعمال می‌شود.
+          EOF
+          gh release create lab-v3.1.0 cinema-lab-mobile-v3.1.0.apk cinema-lab-tv-v3.1.0.apk SHA256SUMS.txt --target "$GITHUB_SHA" --latest=false --title 'Cinema 3.1.0 • Android & Android TV • Lab' --notes-file notes.md
