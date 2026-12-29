@@ -1,0 +1,53 @@
+name: Publish Cinema Lab 4.0.0
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/publish-lab-v400.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Fetch and verify the signed Lab builds
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: kamyabebrahimi/cinema-updates
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/git/blobs/d74a1b72b0df1f7bc4aeadc499d2ad101d2e2ccd" --jq .content | base64 --decode > cinema-lab-mobile-v4.0.0.apk
+          gh api "repos/$GH_REPO/git/blobs/80f88d33f379eabe108e5a937f1012303aecd9ab" --jq .content | base64 --decode > cinema-lab-tv-v4.0.0.apk
+          cat > SHA256SUMS.txt <<'EOF'
+          3e11e5f1898ebbedcb73888774ef1b284de3546f367196f6b6583859a6630189  cinema-lab-mobile-v4.0.0.apk
+          783f69bca7406e13d97519cb15debfba8e0acf1f63d79d2f682c6a55f49ceb8a  cinema-lab-tv-v4.0.0.apk
+          EOF
+          sha256sum --strict -c SHA256SUMS.txt
+      - name: Publish the Lab release independently of stable
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: kamyabebrahimi/cinema-updates
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'EOF'
+          **Cinema ۴٫۰** برای موبایل و Android TV از همان شناسه و امضای Cinema Lab ۳٫۳ استفاده می‌کند. نسخهٔ قبلی را حذف نکنید.
+
+          [موبایل اندروید](https://github.com/kamyabebrahimi/cinema-updates/releases/download/lab-v4.0.0/cinema-lab-mobile-v4.0.0.apk) · [اندروید تی‌وی](https://github.com/kamyabebrahimi/cinema-updates/releases/download/lab-v4.0.0/cinema-lab-tv-v4.0.0.apk)
+
+          ### به‌روزرسانی
+          در خانه «به‌روزرسانی» و سپس «بررسی نسخهٔ جدید» را انتخاب کنید. پس از تأیید فایل، نصب را در اندروید تأیید کنید.
+
+          ### تلویزیون زنده
+          - آخرین شبکه، گروه‌ها، مرور سریع و یادآوری برنامه‌ها در دسترس‌اند. تنظیمات نمایش و پخش در بالای صفحهٔ تلویزیون زنده قرار دارد.
+          - جهت پایین پس از محو شدن کنترل‌ها نوار شبکه‌ها را باز می‌کند. در گوشی از آیکون نقطه‌ها استفاده کنید.
+          - حالت ورزشی، پنجرهٔ شناور داخل Cinema و تنظیمات صدا و کیفیت هر شبکه در پلیر در دسترس‌اند.
+          - در کنترل گوشی جفت‌شده، شبکه‌های عمومی، ترتیب و گروه‌های تلویزیون و برنامه‌های قابل دریافت را ببینید.
+          - نمایش برنامه‌ها به جدول معتبر، پیش‌نمایش به پشتیبانی دستگاه و اتصال نامحدود و انتقال به وجود شبکه در هر دو دستگاه بستگی دارد. زمان یادآوری ممکن است در حالت صرفه‌جویی باتری جابه‌جا شود.
+
+          ### فیلم، سریال و کتابخانه
+          - نمای مجموعه‌های تصویری، تماشای اخیر بر اساس زمان روز، جست‌وجوی شبکه و برنامه و هنرمندان فهرست محلی در کنار عنوان‌ها و نمایش صحنه‌های موجود در جزئیات.
+          - برای تلویزیون‌های کم‌توان حالت گرافیک سبک در تنظیمات نمایش و پخش ارائه شده است.
+          EOF
+          gh release create lab-v4.0.0 cinema-lab-mobile-v4.0.0.apk cinema-lab-tv-v4.0.0.apk SHA256SUMS.txt --target "$GITHUB_SHA" --latest=false --title 'Cinema 4.0.0 • Android & Android TV • Lab' --notes-file notes.md
