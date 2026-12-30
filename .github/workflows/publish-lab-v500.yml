@@ -1,0 +1,53 @@
+name: Publish Cinema Lab 5.0.0
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/publish-lab-v500.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Fetch and verify the signed Lab builds
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: kamyabebrahimi/cinema-updates
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/git/blobs/b379ed228808c6fbc50d58a7a47eff16f2581f7d" --jq .content | base64 --decode > cinema-lab-mobile-v5.0.0.apk
+          gh api "repos/$GH_REPO/git/blobs/0dd586f393d0b139a80d3ec1fe5681db384e9a68" --jq .content | base64 --decode > cinema-lab-tv-v5.0.0.apk
+          cat > SHA256SUMS.txt <<'EOF'
+          a148b0176880e5d66aea3cecce06dd5196c0fc90eb7cacc3c7e758fd43dde118  cinema-lab-mobile-v5.0.0.apk
+          41b2f755274393f3a90390f39a8400c050d37e1f39188187b3664e36dc9976a2  cinema-lab-tv-v5.0.0.apk
+          EOF
+          sha256sum --strict -c SHA256SUMS.txt
+      - name: Publish the Lab release independently of stable
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: kamyabebrahimi/cinema-updates
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'EOF'
+          **Cinema ۵٫۰** برای موبایل و Android TV از همان شناسه و امضای Cinema Lab ۴٫۰ استفاده می‌کند. نسخهٔ قبلی را حذف نکنید.
+
+          [موبایل اندروید](https://github.com/kamyabebrahimi/cinema-updates/releases/download/lab-v5.0.0/cinema-lab-mobile-v5.0.0.apk) · [اندروید تی‌وی](https://github.com/kamyabebrahimi/cinema-updates/releases/download/lab-v5.0.0/cinema-lab-tv-v5.0.0.apk)
+
+          ### به‌روزرسانی
+          در خانه «به‌روزرسانی» و سپس «بررسی نسخهٔ جدید» را انتخاب کنید. پس از تأیید فایل، نصب را در اندروید تأیید کنید.
+
+          ### خانه و کتابخانه
+          - «مشاهده‌های اخیر» و «علاقه‌مندی‌ها» دو مقصد مستقل هستند. در گزینه‌های خانه، Cinema 5 را برای تغییر چیدمان کارت‌ها، ترتیب منو، ورود به اتاق کودک و ذخیرهٔ پشتیبان باز کنید.
+          - در جست‌وجو عبارتی مثل «فیلم جنایی بعد از ۲۰۲۰» بنویسید. نتایج به اطلاعات موجود در فهرست دستگاه وابسته‌اند. با نگه داشتن کارت می‌توانید «علاقه ندارم» را انتخاب کنید.
+          - در پیشنهادهای امشب، زمان آزاد، همراه و ژانر را انتخاب کنید. ترتیب داستان برای مجموعه‌های شناخته‌شده و موجود در فهرست نمایش داده می‌شود.
+          - والدین عنوان‌ها و حداقل سن را تعیین می‌کنند. خروج از اتاق کودک رمز می‌خواهد. فایل پشتیبان هر پروفایل شامل داده‌های شخصی است و باید در محل امن نگهداری شود.
+
+          ### پلیر
+          - برای تماشای مشترک از پنل کیفیت، اتاق بسازید. هر نفر همان قسمت را با دسترسی خودش روی همان منبع باز می‌کند. کد را خصوصی نگه دارید.
+          - رد کردن خودکار تیتراژ نیاز به نشانهٔ معتبر دارد. هماهنگی زیرنویس به جمله‌های مشترک در فایل مرجع وابسته است. تصویر روی خط زمان برای منابع سازگار در دسترس است.
+          - دانلود خودکار قسمت بعد فقط پس از تأیید مجوز توسط شما و برای فایل مستقیم سازگار روی وای‌فای نامحدود فعال می‌شود.
+          EOF
+          gh release create lab-v5.0.0 cinema-lab-mobile-v5.0.0.apk cinema-lab-tv-v5.0.0.apk SHA256SUMS.txt --target "$GITHUB_SHA" --latest=false --title 'Cinema 5.0.0 • Android & Android TV • Lab' --notes-file notes.md
